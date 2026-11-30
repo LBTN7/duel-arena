@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111a">
+<title>DUEL — À toi de voter</title>
+
+<style>
+:root {
+  --bg: #10111a;
+  --card: #1b1d2b;
+  --card2: #25283a;
+  --pink: #ff4785;
+  --purple: #8175ff;
+  --green: #54e0ad;
+  --text: #ffffff;
+  --muted: #a7abc0;
+  --border: #34374c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Arial, sans-serif;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 1000;
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--pink); }
+
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+button.primary {
+  background: linear-gradient(110deg, var(--pink), #ff795f);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+button.secondary {
+  background: var(--card2);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 16px 0;
+  max-width: 1100px;
+  margin: auto;
+}
+
+nav button {
+  white-space: nowrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 30px;
+  padding: 10px 14px;
+}
+
+nav button.active {
+  background: #ff47851b;
+  border-color: var(--pink);
+  color: white;
+}
+
+main {
+  max-width: 1100px;
+  padding: 0 18px 50px;
+  margin: auto;
+}
+
+.hero {
+  padding: 35px 0 25px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1.05;
+  margin: 0 0 12px;
+  letter-spacing: -1.5px;
+}
+
+.hero h1 span { color: var(--pink); }
+
+.hero p {
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+.section-title {
+  margin: 25px 0 15px;
+  font-size: 23px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: linear-gradient(145deg, var(--card), #171822);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.category {
+  color: #ff9fbe;
+  background: #ff47851a;
+  border: 1px solid #ff478544;
+  padding: 5px 9px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.author, .muted, .small {
+  color: var(--muted);
+}
+
+.author, .small { font-size: 12px; }
+
+.question {
+  font-size: 21px;
+  font-weight: 850;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choice {
+  min-height: 115px;
+  border: 1px solid #41455e;
+  border-radius: 15px;
+  background: var(--card2);
+  color: white;
+  padding: 13px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--pink);
+}
+
+.choice:disabled { cursor: default; }
+
+.emoji { font-size: 29px; }
+
+.choice-name {
+  font-weight: 800;
+  text-align: center;
+}
+
+.percent {
+  color: var(--green);
+  font-weight: 900;
+  font-size: 22px;
+}
+
+.choice.winner {
+  border-color: var(--green);
+}
+
+.choice.loser { opacity: 0.75; }
+
+.card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.report {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  font-size: 12px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+.field { margin-bottom: 17px; }
+
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 750;
+  font-size: 14px;
+}
+
+.field input, .field select {
+  display: block;
+  width: 100%;
+  background: #10111a;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 13px;
+  outline: none;
+}
+
+.field input:focus, .field select:focus {
+  border-color: var(--pink);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.stat {
+  padding: 14px;
+  background: var(--card2);
+  border-radius: 12px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rank:last-child { border-bottom: none; }
+
+.rank-number {
+  background: var(--card2);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-weight: 900;
+}
+
+.rank-info { flex: 1; }
+
+.rank-score {
+  color: var(--green);
+  font-weight: 900;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 25px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+}
+
+.hidden { display: none !important; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  color: #111;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 750;
+  z-index: 20;
+  width: max-content;
+  max-width: 90%;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 650px) {
+  header { padding: 15px 12px; }
+  .logo { font-size: 23px; }
+  .subtitle { display: none; }
+  header .primary { padding: 10px; font-size: 12px; }
+  nav { padding: 14px 12px; }
+  main { padding: 0 12px 35px; }
+  .grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; gap: 0; }
+  .hero { padding-top: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">DU<span>EL</span> ⚡</div>
+    <div class="subtitle">Deux choix. Un vote. À toi de trancher.</div>
+  </div>
+  <button class="primary" id="createTop">＋ Créer</button>
+</header>
+
+<nav>
+  <button class="active" data-page="home">🔥 Pour toi</button>
+  <button data-page="trending">📈 Tendances</button>
+  <button data-page="create">＋ Créer un duel</button>
+  <button data-page="ranking">🏆 Classement</button>
+  <button data-page="profile">👤 Profil</button>
+</nav>
+
+<main>
+
+<section id="page-home" class="page">
+  <div class="hero">
+    <h1>Tu choisis<br><span>qui gagne ?</span> ⚔️</h1>
+    <p>Vote pour ton préféré, découvre les résultats et lance tes propres duels. C'est toi qui décides !</p>
+    <button class="primary" id="createHero">Lancer un duel ⚡</button>
+  </div>
+  <h2 class="section-title">🔥 Les duels du moment</h2>
+  <div id="homeGrid" class="grid"></div>
+</section>
+
+<section id="page-trending" class="page hidden">
+  <h2 class="section-title">📈 Les tendances</h2>
+  <p class="muted">Les duels les plus votés.</p>
+  <div id="trendingGrid" class="grid"></div>
+</section>
+
+<section id="page-create" class="page hidden">
+  <h2 class="section-title">＋ Créer ton duel</h2>
+  <div class="panel">
+    <form id="createForm">
+      <div class="field">
+        <label for="question">Ta question</label>
+        <input id="question" maxlength="100" placeholder="Ex. : Le meilleur joueur ?" required>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="choiceA">Choix A</label>
+          <input id="choiceA" maxlength="45" placeholder="⚽ Mbappé" required>
+        </div>
+        <div class="field">
+          <label for="choiceB">Choix B</label>
+          <input id="choiceB" maxlength="45" placeholder="🐐 Messi" required>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="category">Catégorie</label>
+          <select id="category">
+            <option>Général</option>
+            <option>Sport</option>
+            <option>Musique</option>
+            <option>Gaming</option>
+            <option>Style</option>
+            <option>Food</option>
+            <option>Films</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="author">Ton pseudo</label>
+          <input id="author" maxlength="20" placeholder="MonPseudo">
+        </div>
+      </div>
+
+      <p class="small">N'inclus pas d'informations privées, de menaces ou de contenu humiliant.</p>
+      <button class="primary" type="submit">Publier mon duel ⚡</button>
+    </form>
+  </div>
+</section>
+
+<section id="page-ranking" class="page hidden">
+  <h2 class="section-title">🏆 Classement des duels</h2>
+  <div class="panel" id="rankList"></div>
+</section>
+
+<section id="page-profile" class="page hidden">
+  <h2 class="section-title">👤 Mon profil</h2>
+  <div class="panel">
+    <div class="field">
+      <label for="profileName">Ton pseudo</label>
+      <input id="profileName" maxlength="20" placeholder="Choisis ton pseudo">
+    </div>
+    <button class="primary" id="saveProfile">Enregistrer</button>
+
+    <div class="stats">
+      <div class="stat"><strong id="statCreated">0</strong><span>Duels créés</span></div>
+      <div class="stat"><strong id="statVotes">0</strong><span>Votes donnés</span></div>
+      <div class="stat"><strong id="statReceived">0</strong><span>Votes reçus</span></div>
+    </div>
+
+    <h3>Mes duels</h3>
+    <div id="myDuels"></div>
+  </div>
+  <div class="panel">
+    <strong>ℹ️ Version actuelle</strong>
+    <p class="muted">Tes données sont stockées dans le navigateur de cet appareil. Pour réunir une vraie communauté, une base de données en ligne sera nécessaire.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  DUEL ⚡ · Respecte les autres · Vote sans harceler
+</footer>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "duel_app_v1";
+
+const starterDuels = [
+  {id:"ex1",q:"Quel sport est le plus spectaculaire ?",a:"⚽ Football",b:"🏀 Basket",cat:"Sport",author:"DUEL",votesA:37,votesB:29},
+  {id:"ex2",q:"Quel jeu préfères-tu ?",a:"🎮 Fortnite",b:"🧱 Minecraft",cat:"Gaming",author:"DUEL",votesA:24,votesB:41},
+  {id:"ex3",q:"Quel style musical ?",a:"🎤 Rap",b:"🎧 Électro",cat:"Musique",author:"DUEL",votesA:53,votesB:35},
+  {id:"ex4",q:"Le meilleur repas ?",a:"🍕 Pizza",b:"🌮 Tacos",cat:"Food",author:"DUEL",votesA:42,votesB:48},
+  {id:"ex5",q:"Quelle ambiance de film ?",a:"🦸 Super-héros",b:"👻 Horreur",cat:"Films",author:"DUEL",votesA:31,votesB:22},
+  {id:"ex6",q:"Le meilleur style ?",a:"👟 Sneakers",b:"🧥 Streetwear",cat:"Style",author:"DUEL",votesA:28,votesB:33}
+];
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed.duels) &&
+          Array.isArray(parsed.voted) &&
+          Array.isArray(parsed.created)) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.warn("Chargement des données impossible.", error);
+  }
+
+  return {
+    duels: starterDuels.map(d => ({...d})),
+    voted: [],
+    created: [],
+    nickname: ""
+  };
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    notify("Impossible de sauvegarder les données sur cet appareil.");
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function totalVotes(duel) {
+  return duel.votesA + duel.votesB;
+}
+
+function percentage(votes, total) {
+  return total ? Math.round(votes / total * 100) : 0;
+}
+
+function hasVoted(id) {
+  return state.voted.some(vote => vote.id === id);
+}
+
+let toastTimeout;
+
+function notify(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.add("hidden"), 2500);
+}
+
+function getEmoji(choice) {
+  const match = choice.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u);
+  return match ? match[0] : "⚡";
+}
+
+function getChoiceName(choice) {
+  return choice.replace(/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*/u, "");
+}
+
+function renderDuel(duel) {
+  const total = totalVotes(duel);
+  const voted = hasVoted(duel.id);
+  const percentA = percentage(duel.votesA, total);
+  const percentB = percentage(duel.votesB, total);
+
+  return `
+    <article class="card">
+      <div class="card-top">
+        <span class="category">${escapeHTML(duel.cat)}</span>
+        <span class="author">par ${escapeHTML(duel.author)}</span>
+      </div>
+
+      <div class="question">${escapeHTML(duel.q)}</div>
+
+      <div class="choices">
+        ${renderChoice(duel, "A", voted, percentA, percentB)}
+        ${renderChoice(duel, "B", voted, percentB, percentA)}
+      </div>
+
+      <div class="card-bottom">
+        <span>🗳️ ${total} vote${total === 1 ? "" : "s"}</span>
+        <button class="report" data-report="${escapeHTML(duel.id)}">⚑ Signaler</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderChoice(duel, side, voted, percent, otherPercent) {
+  const choice = side === "A" ? duel.a : duel.b;
+  const count = side === "A" ? duel.votesA : duel.votesB;
+  const winner = percent >= otherPercent;
+  const classes = voted ? (winner ? "winner" : "loser") : "";
+
+  return `
+    <button class="choice ${classes}"
+      data-vote="${escapeHTML(duel.id)}"
+      data-side="${side}"
+      ${voted ? "disabled" : ""}>
+      <span class="emoji">${escapeHTML(getEmoji(choice))}</span>
+      <span class="choice-name">${escapeHTML(getChoiceName(choice))}</span>
+      ${voted
+        ? `<span class="percent">${percent}%</span>
+           <span class="small">${count} vote${count === 1 ? "" : "s"}</span>`
+        : `<span class="small">Voter ${side}</span>`
+      }
+    </button>
+  `;
+}
+
+function bindDuelButtons(root) {
+  root.querySelectorAll("[data-vote]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.vote;
+      const side = button.dataset.side;
+
+      if (hasVoted(id)) {
+        notify("Tu as déjà voté pour ce duel.");
+        return;
+      }
+
+      const duel = state.duels.find(item => item.id === id);
+      if (!duel) return;
+
+      if (side === "A") duel.votesA++;
+      else duel.votesB++;
+
+      state.voted.push({id, side});
+      saveState();
+      renderAll();
+      notify("Vote enregistré ! ⚡");
+    });
+  });
+
+  root.querySelectorAll("[data-report]").forEach(button => {
+    button.addEventListener("click", () => {
+      const duel = state.duels.find(item => item.id === button.dataset.report);
+      if (!duel) return;
+
+      if (confirm("Signaler ce duel ? Dans cette version, le signalement reste sur cet appareil.")) {
+        try {
+          const reports = JSON.parse(localStorage.getItem("duel_reports") || "[]");
+          reports.push({id: duel.id, date: new Date().toISOString()});
+          localStorage.setItem("duel_reports", JSON.stringify(reports));
+          notify("Signalement enregistré localement.");
+        } catch {
+          notify("Impossible d'enregistrer le signalement.");
+        }
+      }
+    });
+  });
+}
+
+function renderGrid(elementId, duels) {
+  const root = document.getElementById(elementId);
+
+  root.innerHTML = duels.length
+    ? duels.map(renderDuel).join("")
+    : '<div class="empty">Aucun duel pour le moment.</div>';
+
+  bindDuelButtons(root);
+}
+
+function renderRanking() {
+  const sorted = [...state.duels].sort((a, b) => totalVotes(b) - totalVotes(a));
+  const root = document.getElementById("rankList");
+
+  if (!sorted.length) {
+    root.innerHTML = '<div class="empty">Pas encore de duel.</div>';
+    return;
+  }
+
+  root.innerHTML = sorted.map((duel, index) => {
+    const total = totalVotes(duel);
+    const best = Math.max(
+      percentage(duel.votesA, total),
+      percentage(duel.votesB, total)
+    );
+
+    return `
+      <div class="rank">
+        <div class="rank-number">${index + 1}</div>
+        <div class="rank-info">
+          <strong>${escapeHTML(duel.q)}</strong>
+          <div class="small">${escapeHTML(duel.cat)} · ${total} votes</div>
+        </div>
+        <div class="rank-score">${best}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderProfile() {
+  document.getElementById("profileName").value = state.nickname || "";
+
+  const mine = state.duels.filter(duel => state.created.includes(duel.id));
+
+  document.getElementById("statCreated").textContent = mine.length;
+  document.getElementById("statVotes").textContent = state.voted.length;
+  document.getElementById("statReceived").textContent =
+    mine.reduce((sum, duel) => sum + totalVotes(duel), 0);
+
+  const root = document.getElementById("myDuels");
+
+  root.innerHTML = mine.length
+    ? mine.map(duel => `
+        <div class="rank">
+          <div class="rank-info">
+            <strong>${escapeHTML(duel.q)}</strong>
+            <div class="small">${totalVotes(duel)} votes · ${escapeHTML(duel.cat)}</div>
+          </div>
+        </div>
+      `).join("")
+    : '<p class="muted">Tu n’as pas encore créé de duel.</p>';
+}
+
+function renderAll() {
+  renderGrid("homeGrid", [...state.duels].reverse());
+
+  renderGrid(
+    "trendingGrid",
+    [...state.duels].sort((a, b) => totalVotes(b) - totalVotes(a))
+  );
+
+  renderRanking();
+  renderProfile();
+}
+
+function goToPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  const target = document.getElementById("page-" + page);
+  if (!target) return;
+
+  target.classList.remove("hidden");
+
+  document.querySelectorAll("nav [data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+document.querySelectorAll("nav [data-page]").forEach(button => {
+  button.addEventListener("click", () => goToPage(button.dataset.page));
+});
+
+document.getElementById("createTop").addEventListener("click", () => {
+  goToPage("create");
+});
+
+document.getElementById("createHero").addEventListener("click", () => {
+  goToPage("create");
+});
+
+document.getElementById("createForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const question = document.getElementById("question").value.trim();
+  const choiceA = document.getElementById("choiceA").value.trim();
+  const choiceB = document.getElementById("choiceB").value.trim();
+  const category = document.getElementById("category").value;
+  const authorInput = document.getElementById("author").value.trim();
+
+  if (!question || !choiceA || !choiceB) {
+    notify("Remplis tous les champs obligatoires.");
+    return;
+  }
+
+  if (choiceA.toLowerCase() === choiceB.toLowerCase()) {
+    notify("Les deux choix doivent être différents.");
+    return;
+  }
+
+  const id = "duel_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+  const duel = {
+    id,
+    q: question,
+    a: choiceA,
+    b: choiceB,
+    cat: category,
+    author: (authorInput || state.nickname || "Anonyme").slice(0, 20),
+    votesA: 0,
+    votesB: 0
+  };
+
+  state.duels.push(duel);
+  state.created.push(id);
+
+  saveState();
+  event.target.reset();
+
+  renderAll();
+  goToPage("home");
+  notify("Ton duel a été créé ! ⚡");
+});
+
+document.getElementById("saveProfile").addEventListener("click", () => {
+  state.nickname = document.getElementById("profileName").value.trim().slice(0, 20);
+  saveState();
+  renderAll();
+  notify(state.nickname ? "Pseudo enregistré !" : "Pseudo effacé.");
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
